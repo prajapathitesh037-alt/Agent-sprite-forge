@@ -305,6 +305,15 @@ export function SpriteDoctorApp() {
     [frames, activeIndex, commitFrameChange],
   );
 
+  const resetActiveNudge = useCallback(() => {
+    const cur = frames[activeIndex];
+    if (!cur || (cur.offsetX === 0 && cur.offsetY === 0)) return;
+    const next = frames.map((f, i) =>
+      i === activeIndex ? { ...f, offsetX: 0, offsetY: 0 } : f,
+    );
+    void commitFrameChange(next, false);
+  }, [frames, activeIndex, commitFrameChange]);
+
   const toggleActiveInAir = useCallback(() => {
     if (!frames[activeIndex]) return;
     const next = frames.map((f, i) =>
@@ -826,9 +835,19 @@ export function SpriteDoctorApp() {
                     />
                     In the air (skip ground pull)
                   </label>
-                  <span className="font-mono opacity-75">
-                    dx:{activeFrame?.offsetX ?? 0} dy:{activeFrame?.offsetY ?? 0}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono opacity-75">
+                      dx:{activeFrame?.offsetX ?? 0} dy:{activeFrame?.offsetY ?? 0}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={resetActiveNudge}
+                      disabled={!activeFrame || (activeFrame.offsetX === 0 && activeFrame.offsetY === 0)}
+                      className={`rounded border px-2 py-0.5 text-[11px] font-semibold disabled:opacity-40 ${btnGhost}`}
+                    >
+                      Reset
+                    </button>
+                  </div>
                 </div>
 
                 <div className="mt-3 grid grid-cols-3 gap-1.5 text-xs">
