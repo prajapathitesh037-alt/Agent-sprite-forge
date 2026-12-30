@@ -1,0 +1,4 @@
+interface:
+  display_name: "SpriteFix (SpriteDoctor)"
+  short_description: "Check, clean, align, and score a 2D sprite sheet with an HTML report."
+  default_prompt: "Use $spritefix to inspect this sprite sheet, compute its 0-100 Sprite Health Score, clean the background, align grounded feet, and generate an HTML before/after report."

@@ -9,7 +9,7 @@ import yaml
 
 ROOT = Path(__file__).parents[1]
 SKILLS = ROOT / "skills"
-SKILL_NAMES = ["codeart2d", "generate2dmap", "generate2dmedia", "generate2dsprite", "video2dsprite"]
+SKILL_NAMES = ["codeart2d", "generate2dmap", "generate2dmedia", "generate2dsprite", "spritefix", "video2dsprite"]
 EXPLICIT_ONLY = {"generate2dmedia", "codeart2d"}
 # Agent Skills spec keys plus the Claude Code extensions we accept.
 FRONTMATTER_ALLOWED = {
