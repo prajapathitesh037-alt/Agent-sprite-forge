@@ -1,12 +1,14 @@
 # SpriteDoctor
 
-**Upload a messy AI-made sprite sheet and get a clean, feet-aligned, game-engine-ready animation in under one minute — 100% in your browser, with no API key, no sign-up, and no server upload.**
+**Turn messy AI-made sprite sheets into clean, feet-aligned, game-engine-ready animations in under one minute — 100% in your browser, with no API key, no sign-up, and no server upload.**
 
 ---
 
 ## Demo
 
 ![SpriteDoctor animated before and after demo](./assets/spritedoctor-demo.gif)
+
+- **Walkthrough Video (WebM):** [Watch the 4-step browser walkthrough](./assets/spritedoctor-walkthrough.webm)
 
 ---
 
@@ -26,28 +28,32 @@ npm run dev
 
 ## 3-Step Quickstart
 
-1. **Upload or test a sheet:** Drag and drop any PNG sprite sheet (or click **Try a sample**). SpriteDoctor auto-guesses rows and columns and draws cut lines you can adjust anytime.
-2. **Clean & align in whole pixels:** Sampled corner flood-fill cleans opaque backdrops (or preserves existing alpha), removes enclosed gaps and colour spill, and anchors grounded frames by their feet while keeping **In the air** jump frames untouched.
+1. **Upload or pick a sample sheet:** Drag and drop any PNG sprite sheet (or try one of the 3 built-in samples: Knight Run `2x4`, Slime Bounce `1x4`, or Cyber Bot Slash `2x3`). SpriteDoctor auto-guesses rows and columns and draws interactive cut lines.
+2. **Clean & align in whole pixels:** Sampled corner flood-fill removes opaque backdrops (or preserves existing alpha), punches out enclosed gaps and colour spill, and anchors grounded frames by their feet while leaving **In the air** jump frames untouched.
 3. **Export for your engine:** Download a cleaned PNG sheet, separate frame PNGs in a ZIP, an animated GIF, Aseprite-style JSON (with a copyable Phaser 3 snippet), or a Before/After Share GIF.
 
 ---
 
-## Before & After
+## Before & After Gallery
 
-![SpriteDoctor before and after sheet comparison](./assets/spritedoctor-before-after.png)
+| Sample | Animated Preview | Sprite Sheet Comparison |
+|---|---|---|
+| **Knight Run & Jump (`2x4`)**<br/>Noisy magenta backdrop, enclosed arm loop, jittering feet, jump frame (`55 -> 92/100`) | ![Knight before and after](./assets/spritedoctor-demo.gif) | ![Knight sheet before and after](./assets/spritedoctor-before-after.png) |
+| **Slime Bounce (`1x4`)**<br/>Native transparency preserved, horizontal centring + airborne hop (`57 -> 83/100`) | ![Slime before and after](./assets/slime-demo.gif) | ![Slime sheet before and after](./assets/slime-before-after.png) |
+| **Cyber Bot Slash (`2x3`)**<br/>Green-screen chroma + spill cleanup, enclosed gap removal, locked ground (`60 -> 100/100`) | ![Bot before and after](./assets/bot-demo.gif) | ![Bot sheet before and after](./assets/bot-before-after.png) |
 
 ---
 
 ## What I Added
 
-SpriteDoctor is built on top of [**Agent Sprite Forge**](https://github.com/0x0funky/agent-sprite-forge) by **0x0funky** (MIT License). All original sprite/map/video/code-art skills and docs from Agent Sprite Forge remain intact; here is what is new in SpriteDoctor:
+SpriteDoctor is built on top of [**Agent Sprite Forge**](https://github.com/0x0funky/agent-sprite-forge) by **0x0funky** (MIT License). All original sprite, map, video, and code-art skills and docs from Agent Sprite Forge remain intact; here is what is new in SpriteDoctor:
 
 - **Client-Side Web App (`web/`):** Static Next.js + TypeScript + Tailwind CSS studio running all slicing, background cleanup, whole-pixel alignment, scoring, and GIF/ZIP/PNG/Aseprite encoding inside a Web Worker with zero server uploads.
 - **0–100 Sprite Health Score:** Measures leftover background, feet jitter (ignoring in-air frames), size changes, cell-edge clipping, and near-duplicate neighbours—with affected frame links and one-click **Fix** buttons.
 - **`spritefix` Agent Skill (`skills/spritefix/`):** Standalone CLI tool (`scripts/health_score.py`) with no API key required that applies the same scoring rules (verified within 2 points of the web app) and outputs one JSON line plus a self-contained HTML before/after report.
-- **Cross-Platform CI (`.github/workflows/`):** Multi-OS Python matrix (Windows, Ubuntu, macOS × Python 3.10 & 3.13 with `ffmpeg` and Node), Node 24 TAP reporter fixes, and Web CI (`lint`, `typecheck`, Vitest, `next build`, Playwright E2E).
+- **Cross-Platform CI & Deploy Config (`.github/workflows/`, `netlify.toml`):** Multi-OS Python matrix (Windows, Ubuntu, macOS × Python 3.10 & 3.13 with `ffmpeg` and Node), Node 24 TAP reporter fixes, Web CI (`lint`, `typecheck`, Vitest, `next build`, Playwright E2E), and static Netlify deployment config.
 
-*(Original Agent Sprite Forge showcase media under `src/` is not used for SpriteDoctor demos; all SpriteDoctor samples and demo GIFs are newly generated.)*
+*(Original Agent Sprite Forge showcase media under `src/` is not used for SpriteDoctor demos; all SpriteDoctor samples, GIFs, and walkthrough video are newly generated.)*
 
 ---
 

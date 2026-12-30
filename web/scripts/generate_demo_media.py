@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-"""Generate original SpriteDoctor README visuals from our Phase 1 sample sheet.
+"""Generate original SpriteDoctor showcase images & animated GIFs from our 3 sample sheets.
 
-Produces:
-  - assets/spritedoctor-before-after.png
-  - assets/spritedoctor-demo.gif
-Does NOT reuse any art from src/.
+Produces assets in both `assets/` (for README) and `web/public/showcase/` (for website).
+Zero src/ reuse.
 """
 from __future__ import annotations
 
@@ -14,8 +12,9 @@ import sys
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[2]
-SAMPLE = ROOT / "web" / "public" / "samples" / "knight-messy-2x4.png"
+SAMPLES_DIR = ROOT / "web" / "public" / "samples"
 ASSETS_DIR = ROOT / "assets"
+SHOWCASE_DIR = ROOT / "web" / "public" / "showcase"
 HEALTH_SCRIPT = ROOT / "skills" / "spritefix" / "scripts" / "health_score.py"
 
 spec = importlib.util.spec_from_file_location("spritefix_health", HEALTH_SCRIPT)
@@ -35,22 +34,29 @@ def checker_bg(w: int, h: int, cell: int = 8) -> Image.Image:
     return img
 
 
-def main() -> None:
-    ASSETS_DIR.mkdir(parents=True, exist_ok=True)
-    res = hs.analyse_and_fix(SAMPLE, 2, 4, in_air_text="5", clean=True)
+def render_pair(
+    sample_name: str,
+    rows: int,
+    cols: int,
+    in_air: str | None,
+    title: str,
+    out_png: Path,
+    out_gif: Path,
+) -> tuple[int, int]:
+    res = hs.analyse_and_fix(SAMPLES_DIR / sample_name, rows, cols, in_air_text=in_air, clean=True)
     frames = res["frames"]
     before_score = res["before"]["score"]
     after_score = res["after"]["score"]
 
-    # 1. Before / After full sheet comparison PNG
-    before_sheet = hs._pack_sheet(frames, 4, cleaned=False)
-    after_sheet = hs._pack_sheet(frames, 4, cleaned=True)
+    # Sheet comparison PNG
+    before_sheet = hs._pack_sheet(frames, cols, cleaned=False)
+    after_sheet = hs._pack_sheet(frames, cols, cleaned=True)
     sw, sh = before_sheet.size
-    pad = 20
+    pad = 18
     header_h = 44
     card = Image.new("RGBA", (sw * 2 + pad * 3, sh + header_h + pad), (15, 23, 42, 255))
     d = ImageDraw.Draw(card)
-    d.text((pad, 14), f"BEFORE (Raw AI Sheet) - Score: {before_score}/100", fill=(248, 113, 113, 255))
+    d.text((pad, 14), f"BEFORE ({title}) - Score: {before_score}/100", fill=(248, 113, 113, 255))
     d.text((pad * 2 + sw, 14), f"AFTER (SpriteDoctor) - Score: {after_score}/100", fill=(52, 211, 153, 255))
 
     chk_left = checker_bg(sw, sh)
@@ -59,10 +65,10 @@ def main() -> None:
     chk_right.alpha_composite(after_sheet)
     card.paste(chk_left, (pad, header_h))
     card.paste(chk_right, (pad * 2 + sw, header_h))
-    card.save(ASSETS_DIR / "spritedoctor-before-after.png")
+    card.save(out_png)
 
-    # 2. Animated Demo GIF (2x scaled frames side by side)
-    scale = 2
+    # Animated Before / After GIF
+    scale = max(2, min(3, 192 // max(frames[0].width, frames[0].height)))
     fw, fh = frames[0].width * scale, frames[0].height * scale
     g_pad = 16
     g_head = 40
@@ -77,7 +83,7 @@ def main() -> None:
         canvas = Image.new("RGBA", (gw, gh), (15, 23, 42, 255))
         gd = ImageDraw.Draw(canvas)
         gd.text((g_pad, 12), f"BEFORE: {before_score}/100", fill=(248, 113, 113, 255))
-        gd.text((g_pad * 2 + fw, 12), f"AFTER: {after_score}/100 (SpriteDoctor)", fill=(52, 211, 153, 255))
+        gd.text((g_pad * 2 + fw, 12), f"AFTER: {after_score}/100", fill=(52, 211, 153, 255))
 
         left_box = checker_bg(fw, fh, cell=10)
         left_box.alpha_composite(raw_img)
@@ -89,13 +95,45 @@ def main() -> None:
         gif_frames.append(canvas.convert("P", palette=Image.Palette.ADAPTIVE))
 
     gif_frames[0].save(
-        ASSETS_DIR / "spritedoctor-demo.gif",
+        out_gif,
         save_all=True,
         append_images=gif_frames[1:],
-        duration=110,
+        duration=120,
         loop=0,
     )
-    print(f"Generated {ASSETS_DIR / 'spritedoctor-before-after.png'} and {ASSETS_DIR / 'spritedoctor-demo.gif'}")
+    return before_score, after_score
+
+
+def main() -> None:
+    ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+    SHOWCASE_DIR.mkdir(parents=True, exist_ok=True)
+
+    k = render_pair(
+        "knight-messy-2x4.png", 2, 4, "5", "Knight Run",
+        ASSETS_DIR / "spritedoctor-before-after.png",
+        ASSETS_DIR / "spritedoctor-demo.gif",
+    )
+    # Mirror knight showcase into web/public/showcase too
+    (SHOWCASE_DIR / "knight-before-after.png").write_bytes((ASSETS_DIR / "spritedoctor-before-after.png").read_bytes())
+    (SHOWCASE_DIR / "knight-demo.gif").write_bytes((ASSETS_DIR / "spritedoctor-demo.gif").read_bytes())
+
+    s = render_pair(
+        "slime-bounce-1x4.png", 1, 4, "2", "Slime Bounce",
+        ASSETS_DIR / "slime-before-after.png",
+        ASSETS_DIR / "slime-demo.gif",
+    )
+    (SHOWCASE_DIR / "slime-before-after.png").write_bytes((ASSETS_DIR / "slime-before-after.png").read_bytes())
+    (SHOWCASE_DIR / "slime-demo.gif").write_bytes((ASSETS_DIR / "slime-demo.gif").read_bytes())
+
+    b = render_pair(
+        "bot-attack-2x3.png", 2, 3, None, "Cyber Bot Slash",
+        ASSETS_DIR / "bot-before-after.png",
+        ASSETS_DIR / "bot-demo.gif",
+    )
+    (SHOWCASE_DIR / "bot-before-after.png").write_bytes((ASSETS_DIR / "bot-before-after.png").read_bytes())
+    (SHOWCASE_DIR / "bot-demo.gif").write_bytes((ASSETS_DIR / "bot-demo.gif").read_bytes())
+
+    print(f"Knight: {k}, Slime: {s}, Bot: {b}")
 
 
 if __name__ == "__main__":

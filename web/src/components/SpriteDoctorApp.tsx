@@ -17,10 +17,50 @@ import type {
 import { SpriteWorkerClient } from "@/lib/workerClient";
 import { ExportPanel, type ExportArtifacts } from "./ExportPanel";
 import { HealthPanel } from "./HealthPanel";
+import { ShowcaseSection } from "./ShowcaseSection";
 import { AnimationStage, FrameThumbnail, SheetGridOverlay } from "./StudioCanvas";
 
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
 const MAX_DIMENSION = 8192;
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
+interface SamplePreset {
+  id: string;
+  file: string;
+  title: string;
+  subtitle: string;
+  rows: number;
+  cols: number;
+  testId?: string;
+}
+
+const SAMPLE_PRESETS: SamplePreset[] = [
+  {
+    id: "knight",
+    file: "knight-messy-2x4.png",
+    title: "Knight Run (2x4)",
+    subtitle: "Noisy magenta · Jitter · Jump",
+    rows: 2,
+    cols: 4,
+    testId: "try-sample-btn",
+  },
+  {
+    id: "slime",
+    file: "slime-bounce-1x4.png",
+    title: "Slime Bounce (1x4)",
+    subtitle: "Native alpha · Airborne hop",
+    rows: 1,
+    cols: 4,
+  },
+  {
+    id: "bot",
+    file: "bot-attack-2x3.png",
+    title: "Cyber Bot Slash (2x3)",
+    subtitle: "Green screen · Arm loop",
+    rows: 2,
+    cols: 3,
+  },
+];
 
 interface RawSheet {
   name: string;
@@ -230,22 +270,29 @@ export function SpriteDoctorApp() {
     [loadDecodedSheet],
   );
 
-  const loadSample = useCallback(async () => {
-    setBusy(true);
-    setErrorMsg(null);
-    try {
-      const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
-      const response = await fetch(`${basePath}/samples/knight-messy-2x4.png`);
-      if (!response.ok) throw new Error("Sample sheet could not be loaded.");
-      const blob = await response.blob();
-      const decoded = await decodeImageFileToRgba(blob);
-      await loadDecodedSheet("knight-messy-2x4.png", decoded, { rows: 2, cols: 4 }, DEFAULT_BG_OPTIONS);
-      setBgOptions(DEFAULT_BG_OPTIONS);
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "Failed to load sample sprite sheet.");
-      setBusy(false);
-    }
-  }, [loadDecodedSheet]);
+  const loadSample = useCallback(
+    async (preset: SamplePreset = SAMPLE_PRESETS[0]) => {
+      setBusy(true);
+      setErrorMsg(null);
+      try {
+        const response = await fetch(`${BASE_PATH}/samples/${preset.file}`);
+        if (!response.ok) throw new Error("Sample sheet could not be loaded.");
+        const blob = await response.blob();
+        const decoded = await decodeImageFileToRgba(blob);
+        await loadDecodedSheet(
+          preset.file,
+          decoded,
+          { rows: preset.rows, cols: preset.cols },
+          DEFAULT_BG_OPTIONS,
+        );
+        setBgOptions(DEFAULT_BG_OPTIONS);
+      } catch (err) {
+        setErrorMsg(err instanceof Error ? err.message : "Failed to load sample sprite sheet.");
+        setBusy(false);
+      }
+    },
+    [loadDecodedSheet],
+  );
 
   const handleGridChange = useCallback(
     async (nextRows: number, nextCols: number) => {
@@ -541,18 +588,21 @@ export function SpriteDoctorApp() {
         {/* Header */}
         <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
               <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500 text-sm font-black text-slate-950">
                 SD
               </span>
               <h1 className="text-xl font-bold tracking-tight sm:text-2xl">SpriteDoctor</h1>
               <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-400">
-                100% Local · No Uploads
+                100% Client-Side · Zero Uploads
+              </span>
+              <span className="rounded-full border border-sky-500/30 bg-sky-500/10 px-2.5 py-0.5 text-[11px] font-medium text-sky-400">
+                No API Key Needed
               </span>
             </div>
             <p className="mt-1 text-xs opacity-70 sm:text-sm">
-              Upload a messy AI sprite sheet, clean the background, align feet in whole pixels, and
-              export for your game engine in under a minute.
+              Fix messy AI sprite sheets into clean, feet-aligned, game-engine-ready animations in
+              under one minute.
             </p>
           </div>
 
@@ -564,6 +614,54 @@ export function SpriteDoctorApp() {
             {isDark ? "Light Theme" : "Dark Theme"}
           </button>
         </header>
+
+        {/* Hero Banner (shown before a sheet is loaded) */}
+        {!rawSheet && (
+          <section className={`mb-6 grid grid-cols-1 items-center gap-6 rounded-2xl border p-5 lg:grid-cols-12 ${cardClass}`}>
+            <div className="space-y-3 lg:col-span-7">
+              <span className="inline-block rounded-full bg-sky-500/15 px-3 py-1 text-xs font-semibold text-sky-400">
+                Built on Agent Sprite Forge (MIT)
+              </span>
+              <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+                Turn Raw AI Sprite Sheets into Clean, Aligned Game Loops
+              </h2>
+              <p className="text-sm leading-relaxed opacity-80">
+                AI image tools often output solid magenta or green backdrops, enclosed gaps between
+                arms, jittering feet, and frames touching cell borders. SpriteDoctor slices,
+                flood-fills, aligns feet in exact whole pixels, scores sheet health from 0 to 100,
+                and exports PNG, ZIP, GIF, and Aseprite JSON right inside your browser.
+              </p>
+              <div className="flex flex-wrap gap-2 pt-1 text-xs font-medium">
+                <span className="rounded-lg border border-slate-700/60 bg-slate-800/50 px-2.5 py-1 text-slate-200">
+                  Web Worker Speed
+                </span>
+                <span className="rounded-lg border border-slate-700/60 bg-slate-800/50 px-2.5 py-1 text-slate-200">
+                  Whole-Pixel Safe
+                </span>
+                <span className="rounded-lg border border-slate-700/60 bg-slate-800/50 px-2.5 py-1 text-slate-200">
+                  In-Air Jump Support
+                </span>
+                <span className="rounded-lg border border-slate-700/60 bg-slate-800/50 px-2.5 py-1 text-slate-200">
+                  Aseprite + Phaser Ready
+                </span>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5">
+              <div className="overflow-hidden rounded-xl border border-slate-700/50 bg-slate-950 p-2.5">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`${BASE_PATH}/showcase/knight-demo.gif`}
+                  alt="SpriteDoctor before and after animated preview"
+                  className="pixelated mx-auto max-h-56 w-full rounded object-contain"
+                />
+                <p className="mt-2 text-center text-[11px] text-slate-400">
+                  Live sample: raw AI knight (55/100) cleaned and feet-aligned (92/100)
+                </p>
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* Alerts */}
         {errorMsg && (
@@ -636,14 +734,40 @@ export function SpriteDoctorApp() {
               </button>
               <button
                 type="button"
-                data-testid="try-sample-btn"
-                onClick={() => void loadSample()}
+                onClick={() => void loadSample(SAMPLE_PRESETS[0])}
                 disabled={busy}
                 className={`rounded-xl border px-4 py-2 text-sm font-semibold transition disabled:opacity-50 ${btnGhost}`}
               >
                 {busy ? "Working..." : "Try a sample"}
               </button>
             </div>
+          </div>
+
+          {/* 3 Sample Preset Cards with thumbnails */}
+          <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            {SAMPLE_PRESETS.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                data-testid={preset.testId}
+                disabled={busy}
+                onClick={() => void loadSample(preset)}
+                className={`flex items-center gap-3 rounded-xl border p-2.5 text-left transition disabled:opacity-50 ${btnGhost}`}
+              >
+                <div className="h-12 w-16 shrink-0 overflow-hidden rounded-lg border border-slate-700/40 bg-slate-950 p-0.5">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={`${BASE_PATH}/samples/${preset.file}`}
+                    alt={preset.title}
+                    className="pixelated h-full w-full object-contain"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <div className="truncate text-xs font-bold">{preset.title}</div>
+                  <div className="truncate text-[11px] opacity-70">{preset.subtitle}</div>
+                </div>
+              </button>
+            ))}
           </div>
         </section>
 
@@ -1102,6 +1226,8 @@ export function SpriteDoctorApp() {
             </div>
           </div>
         )}
+
+        <ShowcaseSection isDark={isDark} />
       </div>
     </div>
   );
