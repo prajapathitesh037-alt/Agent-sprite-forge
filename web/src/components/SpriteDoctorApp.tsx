@@ -234,7 +234,8 @@ export function SpriteDoctorApp() {
     setBusy(true);
     setErrorMsg(null);
     try {
-      const response = await fetch("/samples/knight-messy-2x4.png");
+      const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+      const response = await fetch(`${basePath}/samples/knight-messy-2x4.png`);
       if (!response.ok) throw new Error("Sample sheet could not be loaded.");
       const blob = await response.blob();
       const decoded = await decodeImageFileToRgba(blob);
