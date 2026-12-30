@@ -13,5 +13,6 @@ AGENTS.md
 web/node_modules/
 web/.next/
 web/out/
+web/next-env.d.ts
 web/playwright-report/
 web/test-results/
