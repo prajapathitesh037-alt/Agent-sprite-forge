@@ -12,8 +12,9 @@
 
 ## Live App
 
-- **Status:** Ready to deploy as a static site (`web/out/`). Choose **GitHub Pages** (`.github/workflows/deploy-pages.yml`) or **Vercel** (root directory `web`) when you are ready to publish.
-- **Run locally right now:**
+- **Live on Netlify:** [https://spritedoctor-studio.netlify.app](https://spritedoctor-studio.netlify.app)
+- **Repository:** [https://github.com/prajapathitesh037-alt/Agent-sprite-forge](https://github.com/prajapathitesh037-alt/Agent-sprite-forge)
+- **Run locally:**
 
 ```bash
 cd web

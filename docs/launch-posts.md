@@ -21,8 +21,8 @@ AI-generated sprite sheets often come out with solid magenta/green backgrounds, 
 - **Exports:** Cleaned PNG sheet, frames ZIP, animated GIF, Aseprite JSON + Phaser snippet, and a Before/After Share GIF.
 - **CLI Skill (`skills/spritefix`):** Same scoring math in Python (`health_score.py`), generating one JSON line + an HTML before/after report.
 
-Live app: `[LIVE_URL]`
-Source (MIT): `[REPO_URL]`
+Live app: https://spritedoctor-studio.netlify.app
+Source (MIT): https://github.com/prajapathitesh037-alt/Agent-sprite-forge
 
 Huge credit to `0x0funky` for Agent Sprite Forge—this stands directly on that codebase. Would love honest feedback on what breaks with your own sprite sheets!
 
@@ -36,5 +36,5 @@ Upload a messy AI sprite sheet -> clean backdrop, align feet in whole pixels (ma
 
 100% in your browser, zero uploads, zero API keys.
 
-Try it: `[LIVE_URL]`
-Code: `[REPO_URL]`
+Try it: https://spritedoctor-studio.netlify.app
+Code: https://github.com/prajapathitesh037-alt/Agent-sprite-forge
